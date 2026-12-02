@@ -15,7 +15,7 @@ DA THAY DOI
   hieu ung hien dan khi cuon, so chay, nut CSKH noi 24/7.
 - Dang nhap / dang ky / khu quan tri: doi sang xanh - trang.
 
-THEO GHI CHU NHOM (anh_web_AI)
+THEO GHI CHU NHOM 
 1. Hinh anh/video chat luong cao: dat file assets/video/hero.mp4 -> trang chu tu dung video nen.
 2. Bai cam nang chuan SEO: ?action=cam-nang (them bai trong configs/cam_nang.php);
    co the meta description, Open Graph, JSON-LD, canonical, sitemap (?action=sitemap).
