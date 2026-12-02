@@ -1,131 +1,115 @@
 <?php
 
-class TroChoiController
+
+class CayThanhTichModel extends BaseModel
 {
-    private $gameModel;
+    protected $bang = 'cay_thanh_tich_qua';
+
+    // Cấp của cây (0 = hạt giống). 'tu' = số chuyến tối thiểu để đạt cấp.
+    public static function capCay()
+    {
+        return [
+            1 => ['ten' => 'Mầm non',       'tu' => 1,  'khoang' => '1 – 2 chuyến',  'icon' => 'bi-flower1',
+                  'qua_ten' => 'Tích điểm đổi quà',        'qua_mo_ta' => 'Voucher giảm 50.000 ₫',
+                  'voucher' => ['loai' => 'tien_mat',  'gia_tri' => 50000,  'toi_da' => null,    'min' => 1000000]],
+            2 => ['ten' => 'Chồi non',      'tu' => 3,  'khoang' => '3 – 5 chuyến',  'icon' => 'bi-flower2',
+                  'qua_ten' => 'Giảm giá đến 10%',         'qua_mo_ta' => 'Voucher giảm 10% (tối đa 300.000 ₫)',
+                  'voucher' => ['loai' => 'phan_tram', 'gia_tri' => 10,     'toi_da' => 300000,  'min' => 2000000]],
+            3 => ['ten' => 'Cành lá',       'tu' => 6,  'khoang' => '6 – 10 chuyến', 'icon' => 'bi-tree',
+                  'qua_ten' => 'Ưu tiên đặt tour mới',     'qua_mo_ta' => 'Ưu tiên tour mới + voucher giảm 200.000 ₫',
+                  'voucher' => ['loai' => 'tien_mat',  'gia_tri' => 200000, 'toi_da' => null,    'min' => 2000000]],
+            4 => ['ten' => 'Cây thành tựu', 'tu' => 11, 'khoang' => 'Trên 10 chuyến','icon' => 'bi-trophy',
+                  'qua_ten' => 'Giảm 50% + voucher',       'qua_mo_ta' => 'Voucher giảm 50% (tối đa 1.000.000 ₫)',
+                  'voucher' => ['loai' => 'phan_tram', 'gia_tri' => 50,     'toi_da' => 1000000, 'min' => 3000000]],
+        ];
+    }
 
     public function __construct()
     {
-        $this->gameModel = new GameModel();
+        parent::__construct();
+        $this->pdo->exec("CREATE TABLE IF NOT EXISTS cay_thanh_tich_qua (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            nguoi_dung_id INT NOT NULL,
+            cap TINYINT NOT NULL,
+            ma_voucher VARCHAR(50) NOT NULL,
+            ngay_nhan DATETIME DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_nd_cap (nguoi_dung_id, cap)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     }
 
-    // Chơi thử miễn phí (Free-to-play): không cần đăng nhập, không có quà → dẫn người chơi tới đặt tour
-    public function choiThu()
+    public function demChuyen($nguoi_dung_id)
     {
-        $che_do = 'thu';
-        $cap_do_ds = GameModel::capDo();
-        $don_hang = null;
-        $luot_con_lai = null;
-        $title = 'Chơi thử miễn phí – Mây Việt';
-        $view = 'client/tro_choi';
-        require_once PATH_VIEW_CLIENT;
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) AS t FROM don_hang WHERE nguoi_dung_id = :u AND trang_thai <> 'da_huy'");
+        $stmt->execute([':u' => $nguoi_dung_id]);
+        return (int)$stmt->fetch()['t'];
     }
 
-    // Chơi thật (Play-to-earn): mỗi đơn đặt tour có 2 lượt, nhận voucher theo mức hoàn thành
-    public function choiThat()
+    // Cấp cây ứng với số chuyến
+    public static function capTuSoChuyen($so_chuyen)
     {
-        kiem_tra_dang_nhap();
-        $uid = $_SESSION['nguoi_dung']['id'];
-        $don_hang = (new DonHangModel())->layChiTietDonHang((int)($_GET['don_hang_id'] ?? 0), $uid);
-        if (!$don_hang || $don_hang['trang_thai'] === 'da_huy') {
-            dat_thong_bao('warning', 'Bạn cần có đơn đặt tour hợp lệ để chơi nhận quà.');
-            chuyen_huong(BASE_URL . '?action=don-hang-cua-toi');
-        }
-        $luot_con_lai = max(0, GameModel::SO_LUOT_MOI_DON - $this->gameModel->demLuotDaChoi($uid, $don_hang['id']));
-        $che_do = 'that';
-        $cap_do_ds = GameModel::capDo();
-        $title = 'Mini-game nhận ưu đãi – Mây Việt';
-        $view = 'client/tro_choi';
-        require_once PATH_VIEW_CLIENT;
+        $cap = 0;
+        foreach (self::capCay() as $k => $c) { if ($so_chuyen >= $c['tu']) $cap = $k; }
+        return $cap;
     }
 
-    private function json($du_lieu, $ma = 200)
+    public function layQuaDaNhan($nguoi_dung_id)
     {
-        http_response_code($ma);
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode($du_lieu, JSON_UNESCAPED_UNICODE);
-        exit;
+        $stmt = $this->pdo->prepare("SELECT cap, ma_voucher FROM cay_thanh_tich_qua WHERE nguoi_dung_id = :u");
+        $stmt->execute([':u' => $nguoi_dung_id]);
+        $kq = [];
+        foreach ($stmt->fetchAll() as $r) $kq[(int)$r['cap']] = $r['ma_voucher'];
+        return $kq;
     }
 
-    // Bắt đầu 1 lượt chơi (ghi lại thời điểm để chống gian lận)
-    public function batDau()
+    // Thông tin hiển thị: cấp hiện tại, tiến độ, số chuyến còn thiếu
+    public function thongTin($nguoi_dung_id)
     {
-        $che_do = $_POST['che_do'] ?? 'thu';
-        $cap_do = $_POST['cap_do'] ?? 'thuong';
-        $ds = GameModel::capDo();
-        if (!isset($ds[$cap_do])) $this->json(['ok' => false, 'loi' => 'Cấp độ không hợp lệ'], 400);
-
-        $don_id = null;
-        if ($che_do === 'that') {
-            if (empty($_SESSION['nguoi_dung'])) $this->json(['ok' => false, 'loi' => 'Vui lòng đăng nhập'], 401);
-            $uid = $_SESSION['nguoi_dung']['id'];
-            $don_id = (int)($_POST['don_hang_id'] ?? 0);
-            $don = (new DonHangModel())->layChiTietDonHang($don_id, $uid);
-            if (!$don || $don['trang_thai'] === 'da_huy') $this->json(['ok' => false, 'loi' => 'Đơn đặt tour không hợp lệ'], 403);
-            if ($this->gameModel->demLuotDaChoi($uid, $don_id) >= GameModel::SO_LUOT_MOI_DON) {
-                $this->json(['ok' => false, 'loi' => 'Đơn này đã dùng hết lượt chơi'], 403);
-            }
-        }
-        $_SESSION['game_bat_dau'] = ['t' => time(), 'che_do' => $che_do, 'cap_do' => $cap_do, 'don' => $don_id];
-        $this->json(['ok' => true, 'giay' => $ds[$cap_do]['giay']]);
+        return self::tinhThongTin($this->demChuyen($nguoi_dung_id));
     }
 
-    // Nhận kết quả → tính quà → tạo voucher
-    public function ketQua()
+    public static function tinhThongTin($so_chuyen)
     {
-        $bd = $_SESSION['game_bat_dau'] ?? null;
-        unset($_SESSION['game_bat_dau']);
-        if (!$bd) $this->json(['ok' => false, 'loi' => 'Lượt chơi không hợp lệ'], 400);
-
-        $ds = GameModel::capDo();
-        $cd = $ds[$bd['cap_do']];
-        $so_cap_khop = max(0, min($cd['cap'], (int)($_POST['so_cap_khop'] ?? 0)));
-        $phan_tram = (int)round($so_cap_khop / $cd['cap'] * 100);
-        $troi_qua = time() - $bd['t'];
-
-        // Chống gian lận: không thể lật xong quá nhanh hoặc quá thời gian cho phép
-        if ($troi_qua > $cd['giay'] + 30 || ($so_cap_khop > 0 && $troi_qua < $so_cap_khop * 0.5)) {
-            $this->json(['ok' => false, 'loi' => 'Kết quả không hợp lệ, vui lòng chơi lại.'], 400);
+        $ds = self::capCay();
+        $cap = self::capTuSoChuyen($so_chuyen);
+        $tiep = $ds[$cap + 1] ?? null;
+        $tu = $cap > 0 ? $ds[$cap]['tu'] : 0;
+        $pct = 100; $con = 0;
+        if ($tiep) {
+            $con = $tiep['tu'] - $so_chuyen;
+            $pct = (int)round(($so_chuyen - $tu) / max(1, $tiep['tu'] - $tu) * 100);
         }
-        $diem = $so_cap_khop * 10 + ($phan_tram === 100 ? max(0, (int)(($cd['giay'] - $troi_qua) / 5)) : 0);
+        $ten = $cap > 0 ? $ds[$cap]['ten'] : 'Hạt giống';
+        $mo_ta = $tiep
+            ? "Cây đang ở cấp {$ten}. Còn {$con} chuyến nữa để lên cấp tiếp theo ({$tiep['ten']})."
+            : "Cây của bạn đã đạt cấp cao nhất – {$ten}! Cảm ơn bạn đã đồng hành cùng Mây Việt.";
+        if ($cap === 0) $mo_ta = 'Cây của bạn vẫn là hạt giống. Đặt chuyến đầu tiên để nảy mầm!';
+        return ['so_chuyen' => $so_chuyen, 'cap' => $cap, 'ten_cap' => $ten, 'tiep' => $tiep, 'con_thieu' => $con, 'pct' => $pct, 'mo_ta' => $mo_ta];
+    }
 
-        // ----- Chơi thử: không có quà -----
-        if ($bd['che_do'] !== 'that') {
-            $this->json(['ok' => true, 'che_do' => 'thu', 'phan_tram' => $phan_tram, 'diem' => $diem, 'dat_100' => $phan_tram === 100]);
+    // Nhận quà của 1 cấp (mỗi cấp chỉ nhận 1 lần) → tạo voucher cá nhân CAY-<id>-<cấp>-XXXX
+    public function nhanQua($nguoi_dung_id, $cap)
+    {
+        $ds = self::capCay();
+        if (!isset($ds[$cap])) throw new Exception('Cấp quà không hợp lệ.');
+        if ($this->demChuyen($nguoi_dung_id) < $ds[$cap]['tu']) throw new Exception('Cây của bạn chưa đạt cấp này.');
+
+        $da = $this->layQuaDaNhan($nguoi_dung_id);
+        if (isset($da[$cap])) throw new Exception('Bạn đã nhận quà của cấp này rồi.');
+
+        $v = $ds[$cap]['voucher'];
+        $ma = 'CAY-' . (int)$nguoi_dung_id . '-' . (int)$cap . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));
+        $this->pdo->beginTransaction();
+        try {
+            $this->pdo->prepare("INSERT INTO voucher (ma_voucher, loai_giam, gia_tri, giam_toi_da, don_toi_thieu, so_luong, ngay_bat_dau, ngay_ket_thuc, trang_thai)
+                                 VALUES (:ma,:loai,:gt,:td,:min,1,CURDATE(),DATE_ADD(CURDATE(), INTERVAL 90 DAY),1)")
+                ->execute([':ma' => $ma, ':loai' => $v['loai'], ':gt' => $v['gia_tri'], ':td' => $v['toi_da'], ':min' => $v['min']]);
+            $this->pdo->prepare("INSERT INTO cay_thanh_tich_qua (nguoi_dung_id, cap, ma_voucher) VALUES (:u,:c,:m)")
+                ->execute([':u' => $nguoi_dung_id, ':c' => $cap, ':m' => $ma]);
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            $this->pdo->rollBack();
+            throw new Exception('Không thể nhận quà lúc này, vui lòng thử lại.');
         }
-
-        // ----- Chơi thật -----
-        if (empty($_SESSION['nguoi_dung'])) $this->json(['ok' => false, 'loi' => 'Vui lòng đăng nhập'], 401);
-        $uid = $_SESSION['nguoi_dung']['id'];
-        if ($this->gameModel->demLuotDaChoi($uid, $bd['don']) >= GameModel::SO_LUOT_MOI_DON) {
-            $this->json(['ok' => false, 'loi' => 'Đơn này đã dùng hết lượt chơi'], 403);
-        }
-
-        $qua = $this->gameModel->tinhPhanThuong($bd['cap_do'], $phan_tram);
-        $ma = null; $vong_quay = null; $vi_tri = null;
-        if ($qua) {
-            // Cấp Khó + quà lớn: vòng quay quyết định điểm vui chơi miễn phí
-            if ($bd['cap_do'] === 'kho' && $phan_tram > GameModel::MUC_CAO) {
-                $vong_quay = GameModel::diemVuiChoi();
-                $vi_tri = array_rand($vong_quay);
-                // Mức giảm hiển thị trên vòng quay phải trùng với giá trị voucher thực tế.
-                $muc_giam_vong_quay = [500000, 400000, 300000, 250000, 200000, 150000];
-                $qua['loai'] = 'tien_mat';
-                $qua['gia_tri'] = $muc_giam_vong_quay[$vi_tri];
-                $qua['toi_da'] = null;
-                $qua['nhan'] = $vong_quay[$vi_tri] . ' khi đặt tour';
-            }
-            $ma = $this->gameModel->taoVoucherQua($uid, $qua);
-        }
-        $this->gameModel->ghiLuot([
-            'nguoi_dung_id' => $uid, 'don_hang_id' => $bd['don'], 'che_do' => 'that', 'cap_do' => $bd['cap_do'],
-            'phan_tram' => $phan_tram, 'diem' => $diem, 'qua_tang' => $qua['nhan'] ?? null, 'ma_voucher' => $ma,
-        ]);
-
-        $this->json([
-            'ok' => true, 'che_do' => 'that', 'phan_tram' => $phan_tram, 'diem' => $diem,
-            'qua' => $qua['nhan'] ?? null, 'ma' => $ma, 'vong_quay' => $vong_quay, 'vi_tri' => $vi_tri,
-            'luot_con_lai' => max(0, GameModel::SO_LUOT_MOI_DON - $this->gameModel->demLuotDaChoi($uid, $bd['don'])),
-        ]);
+        return $ma;
     }
 }
