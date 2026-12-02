@@ -15,7 +15,7 @@ class DonHangController
         $this->voucherModel = new VoucherModel();
     }
 
-    // Hiển thị trang đặt tour (checkout)
+
     public function hienThiDatHang()
     {
         kiem_tra_dang_nhap();
@@ -37,7 +37,6 @@ class DonHangController
         require_once PATH_VIEW_CLIENT;
     }
 
-    // Áp dụng mã voucher
     public function apDungVoucher()
     {
         kiem_tra_dang_nhap();
@@ -67,7 +66,7 @@ class DonHangController
         chuyen_huong(BASE_URL . '?action=dat-hang');
     }
 
-    // Xử lý đặt tour (không thanh toán online)
+    // Xử lý đặt tour 
     public function xuLy()
     {
         kiem_tra_dang_nhap();
@@ -140,7 +139,6 @@ class DonHangController
         }
     }
 
-    // Trang đặt tour thành công
     public function thanhCong()
     {
         kiem_tra_dang_nhap();
@@ -152,7 +150,7 @@ class DonHangController
             chuyen_huong(BASE_URL);
         }
 
-        // Cây thành tích: đơn vừa đặt giúp cây lớn thêm
+    
         $cay = CayThanhTichModel::tinhThongTin((new CayThanhTichModel())->demChuyen($_SESSION['nguoi_dung']['id']));
 
         $title = 'Đặt Tour Thành Công';
@@ -160,7 +158,7 @@ class DonHangController
         require_once PATH_VIEW_CLIENT;
     }
 
-    // Danh sách đơn đặt tour của tôi (theo dõi đơn đặt tour)
+
     public function donHangCuaToi()
     {
         kiem_tra_dang_nhap();
@@ -172,7 +170,7 @@ class DonHangController
         require_once PATH_VIEW_CLIENT;
     }
 
-    // Chi tiết 1 đơn đặt tour của khách + form đánh giá cho đơn đã hoàn thành
+   
     public function chiTiet()
     {
         kiem_tra_dang_nhap();
@@ -186,7 +184,7 @@ class DonHangController
             chuyen_huong(BASE_URL . '?action=don-hang-cua-toi');
         }
 
-        // Đánh dấu tour nào đã được đánh giá (nếu đơn đã hoàn thành)
+
         $danhGiaModel = new DanhGiaModel();
         if ($don_hang['trang_thai'] === 'hoan_thanh') {
             foreach ($don_hang['san_pham'] as &$sp) {
@@ -200,7 +198,7 @@ class DonHangController
         require_once PATH_VIEW_CLIENT;
     }
 
-    // Khách tự huỷ đơn đặt tour (chỉ khi đang chờ xác nhận)
+    
     public function huy()
     {
         kiem_tra_dang_nhap();
@@ -216,7 +214,7 @@ class DonHangController
         chuyen_huong(BASE_URL . '?action=don-hang-chi-tiet&id=' . $id);
     }
 
-    // Validate thông tin dịch vụ
+   
     private function validateDatHang($du_lieu)
     {
         $loi = [];
