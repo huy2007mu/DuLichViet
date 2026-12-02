@@ -1,10 +1,5 @@
 <?php
 
-// ==========================================
-// CÂY THÀNH TÍCH: đặt tour càng nhiều, cây càng lớn, quà càng to
-// "Chuyến đã đặt" = số đơn đặt tour chưa bị huỷ.
-// Bảng cay_thanh_tich_qua tự tạo lần đầu chạy (không cần import lại SQL).
-// ==========================================
 class CayThanhTichModel extends BaseModel
 {
     protected $bang = 'cay_thanh_tich_qua';
@@ -48,7 +43,6 @@ class CayThanhTichModel extends BaseModel
         return (int)$stmt->fetch()['t'];
     }
 
-    // Cấp cây ứng với số chuyến
     public static function capTuSoChuyen($so_chuyen)
     {
         $cap = 0;
