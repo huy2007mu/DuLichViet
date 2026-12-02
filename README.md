@@ -172,8 +172,8 @@ http://localhost/DuLichViet/
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| Admin | admin@gmail.com | 123456 |
-| Khách hàng | khachhang@gmail.com | 123456 |
+| Admin -> admin@gmail.com | 123456 |
+| Khách hàng -> khachhang@gmail.com | 123456 |
 
 *Đây là tài khoản demo được ghi trong tài liệu dự án. Nên thay đổi mật khẩu trước khi triển khai sử dụng thực tế.*
 
