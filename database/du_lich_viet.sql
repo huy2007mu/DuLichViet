@@ -1,14 +1,14 @@
--- ==========================================================
+
 -- CSDL: DU LỊCH VIỆT (Website đặt tour - MVC OOP PHP)
--- ==========================================================
+
 
 CREATE DATABASE IF NOT EXISTS du_lich_viet
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE du_lich_viet;
 
--- ----------------------------------------------------------
+
 -- BẢNG: nguoi_dung (Admin + Khách hàng)
--- ----------------------------------------------------------
+
 CREATE TABLE nguoi_dung (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     ho_ten         VARCHAR(100)  NOT NULL,
@@ -21,9 +21,9 @@ CREATE TABLE nguoi_dung (
     ngay_tao       DATETIME      DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- ----------------------------------------------------------
+
 -- BẢNG: danh_muc
--- ----------------------------------------------------------
+
 CREATE TABLE danh_muc (
     id            INT AUTO_INCREMENT PRIMARY KEY,
     ten_danh_muc  VARCHAR(100) NOT NULL,
@@ -31,9 +31,9 @@ CREATE TABLE danh_muc (
     ngay_tao      DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- ----------------------------------------------------------
+
 -- BẢNG: san_pham
--- ----------------------------------------------------------
+
 CREATE TABLE san_pham (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     danh_muc_id    INT NOT NULL,
@@ -51,9 +51,9 @@ CREATE TABLE san_pham (
     FOREIGN KEY (danh_muc_id) REFERENCES danh_muc(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ----------------------------------------------------------
+
 -- BẢNG: voucher (giảm giá)
--- ----------------------------------------------------------
+
 CREATE TABLE voucher (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     ma_voucher     VARCHAR(50)    NOT NULL UNIQUE,
@@ -69,9 +69,9 @@ CREATE TABLE voucher (
     ngay_tao       DATETIME       DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- ----------------------------------------------------------
+
 -- BẢNG: gio_hang_chi_tiet (giỏ hàng lưu theo tài khoản)
--- ----------------------------------------------------------
+
 CREATE TABLE gio_hang_chi_tiet (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     nguoi_dung_id  INT NOT NULL,
@@ -83,9 +83,9 @@ CREATE TABLE gio_hang_chi_tiet (
     FOREIGN KEY (san_pham_id)   REFERENCES san_pham(id)   ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ----------------------------------------------------------
+
 -- BẢNG: yeu_thich (danh sách sản phẩm yêu thích lưu theo tài khoản)
--- ----------------------------------------------------------
+
 CREATE TABLE yeu_thich (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     nguoi_dung_id  INT NOT NULL,
@@ -96,9 +96,9 @@ CREATE TABLE yeu_thich (
     FOREIGN KEY (san_pham_id)   REFERENCES san_pham(id)   ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ----------------------------------------------------------
+
 -- BẢNG: don_hang
--- ----------------------------------------------------------
+
 CREATE TABLE don_hang (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     ma_don_hang    VARCHAR(20)   NOT NULL UNIQUE,
@@ -119,9 +119,9 @@ CREATE TABLE don_hang (
     FOREIGN KEY (voucher_id)    REFERENCES voucher(id)
 ) ENGINE=InnoDB;
 
--- ----------------------------------------------------------
+
 -- BẢNG: don_hang_chi_tiet
--- ----------------------------------------------------------
+
 CREATE TABLE don_hang_chi_tiet (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     don_hang_id    INT NOT NULL,
@@ -134,9 +134,9 @@ CREATE TABLE don_hang_chi_tiet (
     FOREIGN KEY (san_pham_id) REFERENCES san_pham(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ----------------------------------------------------------
+
 -- BẢNG: danh_gia (bình luận / đánh giá sản phẩm đã mua)
--- ----------------------------------------------------------
+
 CREATE TABLE danh_gia (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     san_pham_id    INT NOT NULL,
@@ -152,9 +152,8 @@ CREATE TABLE danh_gia (
     FOREIGN KEY (don_hang_id)   REFERENCES don_hang(id)   ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ==========================================================
 -- DỮ LIỆU MẪU
--- ==========================================================
+
 
 -- Tài khoản: admin (mật khẩu: 123456) & khách hàng mẫu (mật khẩu: 123456)
 INSERT INTO nguoi_dung (ho_ten, email, mat_khau, so_dien_thoai, dia_chi, vai_tro) VALUES
@@ -202,7 +201,7 @@ INSERT INTO voucher (ma_voucher, loai_giam, gia_tri, giam_toi_da, don_toi_thieu,
 ('DATSOM20',   'phan_tram', 20, 1500000, 5000000, 50, '2026-01-01', '2027-12-31'),
 ('MAYVIET500', 'tien_mat',  500000, NULL, 5000000, 300, '2026-01-01', '2027-12-31');
 
--- ----------------------------------------------------------
+
 -- BẢNG: luot_choi_game (mini-game nhận quà: chơi thử & chơi thật)
 -- (Bảng này cũng tự tạo khi chạy web, nên DB cũ không cần import lại)
 -- ----------------------------------------------------------
