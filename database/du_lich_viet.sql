@@ -1,5 +1,5 @@
 
--- CSDL: DU LỊCH VIỆT (Website đặt tour - MVC OOP PHP)
+
 
 
 CREATE DATABASE IF NOT EXISTS du_lich_viet
@@ -7,7 +7,6 @@ CREATE DATABASE IF NOT EXISTS du_lich_viet
 USE du_lich_viet;
 
 
--- BẢNG: nguoi_dung (Admin + Khách hàng)
 
 CREATE TABLE nguoi_dung (
     id             INT AUTO_INCREMENT PRIMARY KEY,
@@ -32,7 +31,7 @@ CREATE TABLE danh_muc (
 ) ENGINE=InnoDB;
 
 
--- BẢNG: san_pham
+
 
 CREATE TABLE san_pham (
     id             INT AUTO_INCREMENT PRIMARY KEY,
@@ -52,7 +51,7 @@ CREATE TABLE san_pham (
 ) ENGINE=InnoDB;
 
 
--- BẢNG: voucher (giảm giá)
+
 
 CREATE TABLE voucher (
     id             INT AUTO_INCREMENT PRIMARY KEY,
