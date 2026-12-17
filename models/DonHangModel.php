@@ -1,5 +1,7 @@
 <?php
 
+<?php
+
 class DonHangModel extends BaseModel
 {
     protected $bang = 'don_hang';
