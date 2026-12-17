@@ -1,4 +1,4 @@
-<!-- ==================== DANH SÁCH DANH MỤC ==================== -->
+<!-- =================== DANH SÁCH DANH MỤC =================== -->
 
 <div class="card">
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
