@@ -36,7 +36,7 @@ class XepHangModel extends BaseModel
         return '';
     }
 
-    // Xếp hạng theo số tour đã đặt (không tính đơn đã huỷ). Hoà thì ai chi nhiều hơn xếp trước.
+    // Xếp hạng theo số tour đã đặt (không tính đơn đã huỷ). Hoà thì ai chi nhiều hơn xếp trước...
     public function topDatTour($ky = 'tat_ca', $gioi_han = 200)
     {
         $sql = "SELECT nd.id, nd.ho_ten, COUNT(d.id) AS so_chuyen, COALESCE(SUM(d.tong_tien),0) AS chi_tieu
