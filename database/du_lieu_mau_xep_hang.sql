@@ -1,4 +1,4 @@
--- DỮ LIỆU MẪU CHO BẢNG XẾP HẠNG & CÂY THÀNH TÍCH (chỉ để demo, chạy 1 lần, xoá được: DELETE FROM nguoi_dung WHERE email LIKE 'mau%@gmail.com')
+-- DỮ LIỆU MẪU CHO BẢNG XẾP HẠNG & CÂY THÀNH TÍCH (chỉ để demo, chạy 1 lần, xoá được: DELETE FROM nguoi_dung WHERE email LIKE 'mau%@gmail.com'
 
 CREATE TABLE IF NOT EXISTS luot_choi_game (id INT AUTO_INCREMENT PRIMARY KEY, nguoi_dung_id INT NOT NULL, don_hang_id INT DEFAULT NULL, che_do ENUM('thu','that') NOT NULL DEFAULT 'that', cap_do VARCHAR(20) NOT NULL, phan_tram TINYINT NOT NULL DEFAULT 0, diem INT NOT NULL DEFAULT 0, qua_tang VARCHAR(255) DEFAULT NULL, ma_voucher VARCHAR(50) DEFAULT NULL, ngay_tao DATETIME DEFAULT CURRENT_TIMESTAMP, INDEX idx_nd (nguoi_dung_id), INDEX idx_dh (don_hang_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
