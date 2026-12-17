@@ -84,7 +84,7 @@ class CayThanhTichModel extends BaseModel
         return ['so_chuyen' => $so_chuyen, 'cap' => $cap, 'ten_cap' => $ten, 'tiep' => $tiep, 'con_thieu' => $con, 'pct' => $pct, 'mo_ta' => $mo_ta];
     }
 
-    // Nhận quà của 1 cấp (mỗi cấp chỉ nhận 1 lần) → tạo voucher cá nhân CAY-<id>-<cấp>-XXXX
+    // Nhận quà của 1 cấp (mỗi cấp chỉ nhận 1 lần) → tạo voucher cá nhân CAY-<id>-<cấp>-XXXXx
     public function nhanQua($nguoi_dung_id, $cap)
     {
         $ds = self::capCay();
