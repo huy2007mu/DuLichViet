@@ -61,7 +61,7 @@ class ThanhVienModel extends BaseModel
         $ds = self::danhSachHang();
         $he_so = $ds[$hang]['he_so'];
 
-        // Tiến độ lên hạng kế tiếp (lấy điều kiện nào gần đạt nhất)
+        // Tiến độ lên hạng kế tiếp (lấy điều kiện nào gần đạt nhất)0
         $tien_do = 100; $con_thieu = '';
         if ($hang === 1) {
             $a = $so_tour / self::TOUR_PRO; $b = $chi_tieu / self::TIEN_PRO;
