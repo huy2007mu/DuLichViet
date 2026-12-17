@@ -1,4 +1,4 @@
-<!-- ==================== CHI TIẾT ĐƠN HÀNG (ADMIN) ==================== -->
+<!-- =================== CHI TIẾT ĐƠN HÀNG (ADMIN) =================== -->
 
 <div class="mb-3">
     <a href="<?= BASE_URL ?>?action=admin-don-hang" class="btn btn-sm btn-outline-secondary">
