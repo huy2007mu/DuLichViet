@@ -1,4 +1,4 @@
-<!-- ==================== QUẢN LÝ BÌNH LUẬN / ĐÁNH GIÁ ==================== -->
+<!-- =================== QUẢN LÝ BÌNH LUẬN / ĐÁNH GIÁ =================== -->
 
 <div class="card">
     <div class="card-header bg-white">
