@@ -20,7 +20,7 @@ class DangNhapController
         require_once PATH_VIEW . 'auth/dang_nhap.php';
     }
 
-    // Xử lý đăng nhập
+
     public function xuLy()
     {
         $loi = [];
@@ -61,14 +61,13 @@ class DangNhapController
         require_once PATH_VIEW . 'auth/dang_nhap.php';
     }
 
-    // Đăng xuất
+    
     public function dangXuat()
     {
         session_destroy();
         chuyen_huong(BASE_URL . '?action=dang-nhap');
     }
 
-    // Admin -> vào trang quản trị | Khách hàng -> vào trang chủ website
     private function chuyenHuongSauDangNhap()
     {
         if ($_SESSION['nguoi_dung']['vai_tro'] === 'admin') {
