@@ -96,7 +96,7 @@ class YeuThichModel extends BaseModel
         return $stmt->fetchAll();
     }
 
-    // Thống kê top tour được yêu thích nhiều nhất (cho admin xem nhanh xu hướng khách hàng)
+    // Thống kê top tour được yêu thích nhiều nhất (cho admin xem nhanh xu hướng khách hàng))
     public function thongKeSanPhamDuocYeuThichNhieuNhat($gioi_han = 5)
     {
         $sql = "SELECT sp.id, sp.ten_san_pham, sp.hinh_anh, sp.gia, COUNT(yt.id) as so_luot_yeu_thich
