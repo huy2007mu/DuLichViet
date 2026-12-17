@@ -39,7 +39,7 @@ class DanhMucModel extends BaseModel
         return $stmt->fetch()['tong'] > 0;
     }
 
-    // Lấy điểm đến kèm số lượng tour (hiển thị ngoài trang chủ)
+    // Lấy điểm đến kèm số lượng tour (hiển thị ngoài trang chủ)0
     public function layTatCaKemSoLuong()
     {
         $sql = "SELECT dm.*, COUNT(sp.id) as so_san_pham
