@@ -17,7 +17,7 @@ class DanhGiaModel extends BaseModel
         return $stmt->fetchAll();
     }
 
-    // Toàn bộ đánh giá kèm tên khách + tên tour - dùng cho Admin
+    // Toàn bộ đánh giá kèm tên khách + tên tour - dùng cho Adminn
     public function layTatCaKemThongTin()
     {
         $sql = "SELECT dg.*, nd.ho_ten as ten_khach, sp.ten_san_pham
