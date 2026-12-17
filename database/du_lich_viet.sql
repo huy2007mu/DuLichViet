@@ -202,7 +202,7 @@ INSERT INTO voucher (ma_voucher, loai_giam, gia_tri, giam_toi_da, don_toi_thieu,
 
 
 -- BẢNG: luot_choi_game (mini-game nhận quà: chơi thử & chơi thật)
--- (Bảng này cũng tự tạo khi chạy web, nên DB cũ không cần import lại)
+-- (Bảng này cũng tự tạo khi chạy web, nên DB cũ không cần import 
 -- ----------------------------------------------------------
 CREATE TABLE IF NOT EXISTS luot_choi_game (
     id INT AUTO_INCREMENT PRIMARY KEY,
