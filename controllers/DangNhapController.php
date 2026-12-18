@@ -19,8 +19,6 @@ class DangNhapController
         $title = 'Đăng Nhập';
         require_once PATH_VIEW . 'auth/dang_nhap.php';
     }
-
-
     public function xuLy()
     {
         $loi = [];
