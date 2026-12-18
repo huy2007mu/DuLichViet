@@ -81,7 +81,7 @@ class DonHangController
 
         $loi = $this->validateDatHang($_POST);
 
-        // Kiểm tra số chỗ còn trước khi đặt (so_luong = số chỗ còn, so_luong_dat = số lượng khách chọn)
+    // Kiểm tra số chỗ còn trước khi đặt (so_luong = số chỗ còn, so_luong_dat = số lượng khách chọn)
         foreach ($gio_hang as $sp) {
             if ($sp['so_luong'] < $sp['so_luong_dat']) {
                 $loi['ton_kho'] = 'Tour "' . htmlspecialchars($sp['ten_san_pham']) . '" chỉ còn ' . $sp['so_luong'] . ' chỗ, vui lòng kiểm tra lại giỏ tour!';
